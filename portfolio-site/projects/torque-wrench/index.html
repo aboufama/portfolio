@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torque Wrench Design | Andre Boufama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1a1a1a; --soft:#5f6368; --line:#e6e6e6; --pen:#1f4fd8; --red:#d6452b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font:16px/1.65 Inter, system-ui, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 72px 24px 120px; }
+  a { color: var(--pen); }
+  .crumb { font-size:14px; color:var(--soft); text-decoration:none; }
+  h1 { font-size: 40px; line-height:1.15; letter-spacing:-0.02em; margin: 18px 0 10px; }
+  .lede { font-size:18px; color:var(--soft); margin:0 0 8px; }
+  .meta { font-size:14px; color:var(--soft); }
+  h2 { font-size: 24px; letter-spacing:-0.01em; margin: 72px 0 4px; }
+  h3 { font-size: 17px; margin: 36px 0 6px; }
+  .hand { font-family: Caveat, "Segoe Print", cursive; font-weight:700; color:var(--pen); }
+  .tag { font-family: Caveat, cursive; font-weight:700; font-size:22px; color:var(--pen); display:block; margin-top:72px; transform: rotate(-1.2deg); transform-origin:left; }
+  .tag + h2 { margin-top:0; }
+  table { border-collapse: collapse; width:100%; margin: 14px 0 6px; font-size:15px; }
+  th, td { text-align:left; padding: 9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-weight:600; color:var(--soft); font-size:13px; text-transform:uppercase; letter-spacing:.04em; }
+  td.num { font-variant-numeric: tabular-nums; white-space:nowrap; }
+  .ok { color:#1a7f4b; font-weight:600; }
+  .bad { color:var(--red); font-weight:600; }
+  figure { margin: 26px 0; }
+  figure { position:relative; }
+  figure img, figure svg { width:100%; height:auto; display:block; background:#fff; padding:14px; border:1.6px solid #2b2b2b;
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; box-shadow: 5px 6px 0 -1px #fff, 5px 6px 0 0 #d9dff5; }
+  figure:nth-of-type(even) img, figure:nth-of-type(even) svg { border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px; transform: rotate(.25deg); }
+  figure:nth-of-type(odd) img, figure:nth-of-type(odd) svg { transform: rotate(-.2deg); }
+  figure::before { content:""; position:absolute; top:-9px; left:50%; width:84px; height:20px; margin-left:-42px; background:rgba(31,79,216,.13);
+    border-left:1px dashed rgba(31,79,216,.35); border-right:1px dashed rgba(31,79,216,.35); transform:rotate(-2deg); z-index:2; }
+  figcaption { font-family: Caveat, cursive; font-weight:500; font-size:21px; color:var(--soft); margin-top:6px; }
+  .note { border-left:3px solid var(--pen); padding: 4px 0 4px 16px; color:var(--soft); font-size:15px; margin: 18px 0; }
+  .eq { font-family: ui-monospace, Menlo, monospace; font-size:14px; background:#fafafa; border:1px solid var(--line); border-radius:6px; padding:12px 14px; overflow-x:auto; }
+  .stats { display:grid; grid-template-columns: repeat(4,1fr); gap:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin: 34px 0 0; }
+  .stats div { padding:18px 8px 16px 0; }
+  .stats b { display:block; font-size:26px; letter-spacing:-0.02em; }
+  .stats span { font-family: Caveat, cursive; font-size:20px; color:var(--pen); }
+  @media (max-width:640px){ .stats{grid-template-columns:repeat(2,1fr)} h1{font-size:32px} }
+  svg text { font-family: Caveat, cursive; font-weight:700; }
+  footer { margin-top:90px; font-size:14px; color:var(--soft); border-top:1px solid var(--line); padding-top:18px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="crumb" href="../../">&larr; Portfolio</a>
+  <h1>Torque Wrench Design</h1>
+  <p class="lede">A 3/8 in drive, 600 in-lbf beam-type torque wrench, sized by hand calculation and checked with a 3D finite element model.</p>
+  <p class="meta">Andre Boufama &middot; MAE 3270, Fall 2026 &middot; Design project</p>
+
+  <div class="stats">
+    <div><b>1.06 in</b><span>deflection at 600 in-lbf</span></div>
+    <div><b>61.6 ksi</b><span>peak stress (FEM)</span></div>
+    <div><b>1.62</b><span>fatigue safety factor</span></div>
+    <div><b>0.80 lb</b><span>handle weight</span></div>
+  </div>
+
+  <h3>Requirements</h3>
+  <table>
+    <tr><th>Requirement</th><th>Target</th></tr>
+    <tr><td>Load-point deflection at rated torque</td><td class="num">&ge; 1.0 in</td></tr>
+    <tr><td>Safety factor, yield (X<sub>o</sub>)</td><td class="num">&ge; 2</td></tr>
+    <tr><td>Safety factor, crack growth from a 0.04 in crack (X<sub>K</sub>)</td><td class="num">&ge; 2</td></tr>
+    <tr><td>Safety factor, fatigue at 10<sup>5</sup> fully reversed cycles (X<sub>S</sub>)</td><td class="num">&ge; 1.5</td></tr>
+  </table>
+
+  <!-- ====================== BASELINE ====================== -->
+  <span class="tag">part one</span>
+  <h2>The baseline design</h2>
+  <p>The provided baseline is M42 tool steel with L = 16 in, h = 0.45 in (width, in the bending direction) and b = 0.5 in (thickness).</p>
+
+  <h3>Method and assumptions</h3>
+  <p>The handle is treated as an Euler-Bernoulli cantilever clamped at the drive, with a lateral tip load P = T / L = 37.5 lbf. The material is linear elastic, shear deformation is neglected and the drive is rigid.</p>
+  <div class="eq">I = b h&sup3; / 12 &nbsp;&nbsp;&nbsp; &sigma; = M (h/2) / I &nbsp;&nbsp;&nbsp; &delta; = P L&sup3; / (3 E I) &nbsp;&nbsp;&nbsp; K = 1.12 &sigma; &radic;(&pi; a)<br>
+X_o = s_u / &sigma; &nbsp;&nbsp;&nbsp; X_K = K_IC / K &nbsp;&nbsp;&nbsp; X_S = s_fatigue / &sigma;</div>
+
+  <h3>Results</h3>
+  <table>
+    <tr><th>Quantity</th><th>Hand calculation</th><th>FEM</th></tr>
+    <tr><td>Max normal stress (anywhere)</td><td class="num">35.56 ksi</td><td class="num">65.5 ksi <span class="hand">&larr; at the drive corner</span></td></tr>
+    <tr><td>Normal stress on handle face, x = 2.89 in</td><td class="num">29.12 ksi</td><td class="num">29.12 ksi</td></tr>
+    <tr><td>Load-point deflection</td><td class="num">0.421 in</td><td class="num">0.463 in</td></tr>
+  </table>
+  <table>
+    <tr><th>Check (hand)</th><th>Value</th><th>Result</th></tr>
+    <tr><td>Deflection</td><td class="num">0.421 in</td><td class="bad">fails (&lt; 1 in)</td></tr>
+    <tr><td>Safety factor, strength</td><td class="num">10.4</td><td class="ok">passes</td></tr>
+    <tr><td>Safety factor, crack growth</td><td class="num">1.06</td><td class="bad">fails (&lt; 2)</td></tr>
+    <tr><td>Safety factor, fatigue</td><td class="num">4.22</td><td class="ok">passes</td></tr>
+  </table>
+
+  <p class="note">FEM note: the finite element results on this page come from a 3D linear-elastic model solved with the open-source solver scikit-fem (27-node hexahedral elements, 1,002 elements, 30,669 degrees of freedom), not Ansys. Boundary conditions and loading follow the assignment: drive clamped on its upper 0.4 in, 600 in-lbf applied as a lateral force at L.</p>
+
+  <figure><img src="img/baseline_stress.png" alt="Baseline max principal stress, top view"><figcaption>baseline: max principal stress on the top face. the hot spot sits where the drive meets the handle</figcaption></figure>
+  <figure><img src="img/baseline_deflection.png" alt="Baseline deflection, FEM against beam theory"><figcaption>baseline: FEM deflection against beam theory</figcaption></figure>
+
+  <h3>How do the FEM and hand-calculated stresses compare?</h3>
+  <p>The FEM peak is 65.5 ksi against 35.56 ksi by hand, 84% higher. Beam theory gives the nominal bending stress at the root of a uniform handle. The FEM model includes the real geometry, and its peak sits at the sharp re-entrant corner where the drive meets the top of the handle (x = 0.17 in, y = -0.19 in, z = 0). That corner is a stress concentration that beam theory cannot see, and because it is perfectly sharp in the model, the value there would keep rising with mesh refinement. Away from the corner the two methods agree: at x = 2.89 in the handle surface stress is 29.12 ksi in both.</p>
+
+  <h3>How do the displacements compare?</h3>
+  <p>The FEM gives 0.463 in against 0.421 in by hand, 10% higher. Deflection is an integrated quantity, so it is insensitive to the local stress concentration. The difference comes from the hand calculation assuming a perfectly rigid clamp at x = 0. In the FEM, the lower 0.1 in of the drive and the handle material around it bend and twist, which adds a small rotation at the handle root, and over 16 in that rotation becomes a noticeable extra tip deflection. Shear deformation adds a little more.</p>
+
+  <!-- ====================== MY DESIGN ====================== -->
+  <span class="tag">part two</span>
+  <h2>My design</h2>
+
+  <h3>Approach</h3>
+  <p>Combining the two beam formulas gives &delta; = 2 &sigma; L&sup2; / (3 E h). For a fixed length, deflection is highest when the handle runs at the largest allowable stress with the smallest width h. The right material therefore has a high ratio of allowable stress to modulus, where the allowable stress is the smallest of s<sub>y</sub>/2, K<sub>IC</sub>/(2 &times; 1.12 &radic;(&pi;a)) and s<sub>fatigue</sub>/1.5. M42 is very strong but brittle (K<sub>IC</sub> = 15 ksi&radic;in), so crack growth caps its stress near 19 ksi and it cannot reach 1 in of deflection at a practical size.</p>
+  <p>I iterated material and dimensions in a Python script that reproduces the provided baseline outputs, then checked the result with FEM. The first iteration (b = 5/8 in) passed by hand but gave only 0.956 in in the FEM, because the wider head stiffens the root. Reducing the thickness to 9/16 in fixed that.</p>
+
+  <h3>Geometry</h3>
+  <figure>
+  <svg viewBox="0 0 820 400" role="img" aria-label="Dimensioned sketch of the wrench, top and side views">
+    <defs>
+      <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1f4fd8" stroke-width="1.6"/></marker>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#d6452b" stroke-width="1.8"/></marker>
+      <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1a1a1a" stroke-width="1.2"/></pattern>
+    </defs>
+    <text x="24" y="26" font-size="22" fill="#5f6368">top view</text>
+    <g filter="url(#wob)" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M70 70 H135 C165 70 165 90 200 90 H740 V130 H200 C165 130 165 150 135 150 H70 Z"/>
+      <rect x="88" y="92" width="36" height="36"/>
+    </g>
+    <g stroke="#1f4fd8" stroke-width="1.4" fill="none" filter="url(#wob)">
+      <line x1="106" y1="178" x2="740" y2="178" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <line x1="106" y1="132" x2="106" y2="186" stroke-dasharray="4 4"/>
+      <line x1="770" y1="90" x2="770" y2="130" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <line x1="46" y1="70" x2="46" y2="150" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <line x1="135" y1="52" x2="200" y2="52" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <path d="M150 100 Q170 108 126 112" marker-end="url(#ar)"/>
+    </g>
+    <g fill="#1f4fd8" font-size="23">
+      <text x="380" y="204">L = 16 in (drive axis to load)</text>
+      <text x="800" y="80" text-anchor="end">h = 5/16</text>
+      <text x="14" y="62" font-size="21">head 5/8</text>
+      <text x="140" y="42">1 in blend</text>
+      <text x="154" y="106">3/8 sq. drive</text>
+    </g>
+
+    <text x="24" y="252" font-size="24" fill="#5f6368">side view</text>
+    <g filter="url(#wob)" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round">
+      <rect x="70" y="310" width="670" height="46"/>
+      <rect x="88" y="262" width="36" height="48"/>
+    </g>
+    <g stroke="#1f4fd8" stroke-width="1.4" fill="none" filter="url(#wob)">
+      <line x1="770" y1="310" x2="770" y2="356" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <line x1="150" y1="262" x2="150" y2="310" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    </g>
+    <g fill="#1f4fd8" font-size="23">
+      <text x="800" y="300" text-anchor="end">b = 9/16</text>
+      <text x="160" y="292">drive 0.5 tall</text>
+      <text x="800" y="390" text-anchor="end" fill="#5f6368" font-size="21">dimensions in inches, not to scale</text>
+    </g>
+  </svg>
+  <figcaption>dimensioned sketch of the design. the head blends into the handle so there is no sharp corner at the root</figcaption>
+  </figure>
+
+  <h3>Material</h3>
+  <p>AISI 4340 low-alloy steel, quenched and tempered at about 425 &deg;C.</p>
+  <table>
+    <tr><th>Property</th><th>Value</th></tr>
+    <tr><td>Young's modulus</td><td class="num">29.7 &times; 10<sup>6</sup> psi</td></tr>
+    <tr><td>Poisson's ratio</td><td class="num">0.29</td></tr>
+    <tr><td>Yield strength</td><td class="num">198 ksi</td></tr>
+    <tr><td>Fracture toughness K<sub>IC</sub></td><td class="num">79.5 ksi&radic;in</td></tr>
+    <tr><td>Fatigue strength, 10<sup>5</sup> cycles, R = -1</td><td class="num">100 ksi</td></tr>
+    <tr><td>Density</td><td class="num">0.284 lb/in&sup3;</td></tr>
+    <tr><td>Price</td><td class="num">about $1 / lb</td></tr>
+  </table>
+  <p class="meta">Typical handbook values for this temper.</p>
+  <p>4340 is ductile and tough, so the yield, fracture and fatigue limits are balanced: fatigue governs at about 67 ksi allowable, with yield and fracture both near 100 ksi. It costs far less than M42 or titanium, machines well in the annealed state before heat treatment, and is fully recyclable. Its weakness is corrosion, so the wrench needs a finish such as black oxide or chrome plating. I also considered 7075 aluminum, which has a lower allowable stress and a drive square too soft for a tool, and Ti-6Al-4V, which costs much more and machines poorly.</p>
+
+  <h3>Loads and boundary conditions</h3>
+  <figure>
+  <svg viewBox="0 0 820 300" role="img" aria-label="Loads and boundary conditions on the FEM model">
+    <g filter="url(#wob)" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M90 170 L690 110 L720 128 L120 190 Z"/>
+      <path d="M90 170 V200 L120 222 V190"/>
+      <path d="M120 222 L720 160 V128"/>
+      <path d="M100 168 V112 L128 106 L146 118 V176"/>
+      <path d="M100 112 L118 124 L146 118 M118 124 V180"/>
+    </g>
+    <path d="M100 157 V112 L128 106 L146 118 V163 L118 169 Z" fill="url(#hatch)" opacity=".55"/>
+    <g stroke="#d6452b" stroke-width="2.4" fill="none" filter="url(#wob)">
+      <line x1="705" y1="144" x2="770" y2="92" marker-end="url(#arr)"/>
+    </g>
+    <g stroke="#1f4fd8" stroke-width="1.4" fill="none" filter="url(#wob)">
+      <path d="M250 70 Q190 80 150 124" marker-end="url(#ar)"/>
+      <line x1="124" y1="250" x2="712" y2="190" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    </g>
+    <text x="800" y="32" text-anchor="end" font-size="25" fill="#d6452b">P = T / L = 37.5 lbf</text>
+    <text x="800" y="232" text-anchor="end" font-size="21" fill="#d6452b">(spread over the end face, +y)</text>
+    <text x="258" y="62" font-size="24" fill="#1f4fd8">clamped: upper 0.4 in of the drive</text>
+    <text x="258" y="86" font-size="21" fill="#5f6368">all displacements fixed</text>
+    <text x="350" y="252" font-size="24" fill="#1f4fd8">L = 16 in &rarr; T = 600 in-lbf</text>
+  </svg>
+  <figcaption>how the FEM model is held and loaded</figcaption>
+  </figure>
+
+  <h3>FEM results</h3>
+  <figure><img src="img/improved_stress.png" alt="Improved design max principal stress, top view"><figcaption>my design: max principal stress on the top face. the peak moved out of the drive corner and onto the handle (61.6 ksi just below this face)</figcaption></figure>
+  <figure><img src="img/improved_deflection.png" alt="Improved design deflection, FEM against beam theory"><figcaption>my design: deflection along the handle</figcaption></figure>
+
+  <table>
+    <tr><th>Quantity</th><th>Hand</th><th>FEM</th></tr>
+    <tr><td>Max normal stress (anywhere)</td><td class="num">65.54 ksi</td><td class="num">61.6 ksi <span class="hand">&larr; end of the blend, x = 1.3 in</span></td></tr>
+    <tr><td>Load-point deflection</td><td class="num">1.205 in</td><td class="num">1.058 in</td></tr>
+  </table>
+  <table>
+    <tr><th>Requirement</th><th>Required</th><th>Hand</th><th>FEM</th><th></th></tr>
+    <tr><td>Deflection at 600 in-lbf</td><td class="num">&ge; 1.0 in</td><td class="num">1.205 in</td><td class="num">1.058 in</td><td class="ok">passes</td></tr>
+    <tr><td>Safety factor, yield</td><td class="num">&ge; 2</td><td class="num">3.02</td><td class="num">3.21</td><td class="ok">passes</td></tr>
+    <tr><td>Safety factor, crack growth</td><td class="num">&ge; 2</td><td class="num">3.06</td><td class="num">3.25</td><td class="ok">passes</td></tr>
+    <tr><td>Safety factor, fatigue</td><td class="num">&ge; 1.5</td><td class="num">1.53</td><td class="num">1.62</td><td class="ok">passes</td></tr>
+  </table>
+  <p>The FEM stress is lower than the hand value because the handle is wider near the root, where the bending moment is largest, and the deflection is lower for the same reason. The sensitivity is 1.058 in per 600 in-lbf, about 0.0018 in per in-lbf.</p>
+
+  <h3>Weight, cost and environment</h3>
+  <table>
+    <tr><th>Item</th><th>Value</th></tr>
+    <tr><td>Weight (handle)</td><td class="num">0.80 lb</td></tr>
+    <tr><td>Material cost</td><td class="num">about $0.80</td></tr>
+    <tr><td>Recyclable</td><td>Yes</td></tr>
+    <tr><td>Machinability</td><td>Good when annealed, before heat treatment</td></tr>
+    <tr><td>Fresh-water corrosion resistance</td><td>Acceptable; needs a protective finish</td></tr>
+  </table>
+  <p>Against the baseline this is 23% lighter (1.04 lb) and roughly an eighth of the material cost ($6.26).</p>
+
+  <!-- ====================== REFLECTION ====================== -->
+  <span class="tag">part three</span>
+  <h2>Reflection</h2>
+
+  <h3>What other factors would I consider in a wrench I was going to manufacture and sell?</h3>
+  <p>Safety first: a wrench that snaps under a hard pull can injure someone, so I would want overload margin and a failure mode that bends before it breaks. Then accuracy, since a torque wrench is a measuring tool and has to hold calibration against a standard such as ASME B107.300. Beyond that: grip comfort and scale readability, the durability and environmental cost of the plating, the energy used in heat treatment, tooling cost against production volume, packaging, and warranty and liability.</p>
+
+  <h3>What additional knowledge and skills would I need?</h3>
+  <p>How heat-treatment process control shifts toughness and fatigue strength in practice. Manufacturing methods, forging against machining, and what each costs at volume. Tolerance stack-up and how the indicator is calibrated. How surface finish and plating affect fatigue life. Real load histories, which are not constant-amplitude and fully reversed. The standards and certification tests the product has to pass.</p>
+
+  <h3>How would I acquire that knowledge, beyond Google and AI?</h3>
+  <p>Start with primary references: the ASM Handbooks for materials and heat treatment, Shigley and Roark for design, and the ASME and ISO standards themselves. Then talk to the people who do the work, meaning machinists, heat treaters and supplier application engineers, who know what goes wrong on the shop floor. I would tear down and test competing wrenches, and build prototypes and break them, because test data settles arguments that calculations cannot.</p>
+
+  <h3>Why is lifelong learning essential for engineers?</h3>
+  <p>This project needed materials selection, fracture, fatigue, beam theory and finite elements together, and it still only reached a first-cut design. Materials, tools and standards keep changing, and the FEM here caught a deflection shortfall that the hand calculation missed, which is a reminder that any single method has blind spots. I expect to keep learning by taking on projects slightly beyond what I already know, checking results more than one way, and asking people with more experience.</p>
+
+  <h2>Code</h2>
+  <p><a href="code/torque_wrench.py">torque_wrench.py</a> (hand calculations) &middot; <a href="code/fem_wrench.py">fem_wrench.py</a> (finite element model)</p>
+
+  <footer>Andre Boufama &middot; MAE 3270 design project &middot; Fall 2026</footer>
+</main>
+</body>
+</html>
