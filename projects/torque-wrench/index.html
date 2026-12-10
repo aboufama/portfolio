@@ -51,6 +51,9 @@
   @media (max-width:640px){ .stats{grid-template-columns:repeat(2,1fr)} h1{font-size:32px} }
   svg text { font-family: Caveat, cursive; font-weight:700; }
   footer { margin-top:90px; font-size:14px; color:var(--soft); border-top:1px solid var(--line); padding-top:18px; }
+  .cad { position:relative; width:100%; aspect-ratio: 16 / 9; background:#fff; border:1.6px solid #2b2b2b; border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; box-shadow: 5px 6px 0 -1px #fff, 5px 6px 0 0 #d9dff5; overflow:hidden; cursor:grab; touch-action:none; }
+  .cad:active { cursor:grabbing; }
+  .dim { font-family: Caveat, cursive; font-weight:700; font-size:21px; color:#1f4fd8; background:rgba(255,255,255,.82); padding:0 5px; border-radius:4px; white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -63,45 +66,8 @@
   <p class="meta">Andre Boufama, with Nick (NetID nzl3) &middot; MAE 3270, Fall 2026 &middot; Group design project</p>
   </div>
   <figure>
-  <svg viewBox="0 0 820 400" role="img" aria-label="Dimensioned sketch of the wrench, top and side views">
-    <defs>
-      <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
-      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1f4fd8" stroke-width="1.6"/></marker>
-      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#d6452b" stroke-width="1.8"/></marker>
-      <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1a1a1a" stroke-width="1.2"/></pattern>
-    </defs>
-    <text x="24" y="40" font-size="22" fill="#5f6368">top view</text>
-    <g filter="url(#wob)" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round">
-      <rect x="70" y="90" width="670" height="40"/>
-      <rect x="88" y="93.5" width="33" height="33"/>
-    </g>
-    <g stroke="#1f4fd8" stroke-width="1.4" fill="none" filter="url(#wob)">
-      <line x1="104" y1="170" x2="740" y2="170" marker-start="url(#ar)" marker-end="url(#ar)"/>
-      <line x1="104" y1="130" x2="104" y2="178" stroke-dasharray="4 4"/>
-      <line x1="770" y1="90" x2="770" y2="130" marker-start="url(#ar)" marker-end="url(#ar)"/>
-      <path d="M190 62 Q150 70 124 98" marker-end="url(#ar)"/>
-    </g>
-    <g fill="#1f4fd8" font-size="23">
-      <text x="340" y="198">L = 21.5 in (drive axis to load)</text>
-      <text x="800" y="80" text-anchor="end">h = 0.45</text>
-      <text x="196" y="66">3/8 sq. drive</text>
-    </g>
-    <text x="24" y="252" font-size="22" fill="#5f6368">side view</text>
-    <g filter="url(#wob)" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round">
-      <rect x="70" y="296" width="670" height="66"/>
-      <rect x="88" y="266" width="33" height="30"/>
-    </g>
-    <g stroke="#1f4fd8" stroke-width="1.4" fill="none" filter="url(#wob)">
-      <line x1="770" y1="296" x2="770" y2="362" marker-start="url(#ar)" marker-end="url(#ar)"/>
-      <line x1="146" y1="266" x2="146" y2="296" marker-start="url(#ar)" marker-end="url(#ar)"/>
-    </g>
-    <g fill="#1f4fd8" font-size="23">
-      <text x="800" y="286" text-anchor="end">b = 1.1</text>
-      <text x="158" y="286">drive 0.5 tall</text>
-      <text x="800" y="392" text-anchor="end" fill="#5f6368" font-size="21">dimensions in inches, not to scale</text>
-    </g>
-  </svg>
-  <figcaption>our design: aluminum 7075-T73, dimensions in inches</figcaption>
+  <div id="cad" class="cad"></div>
+  <figcaption>interactive CAD model of our design. drag to rotate, click then scroll to zoom</figcaption>
   </figure>
   </div>
 
@@ -171,12 +137,57 @@ X_o = s_u / &sigma; &nbsp;&nbsp;&nbsp; X_K = K_IC / K &nbsp;&nbsp;&nbsp; X_S = s
   <span class="tag">part two</span>
   <h2>Our design</h2>
 
+  <div class="two">
+  <div>
   <h3>Approach</h3>
   <p>Combining the beam formulas gives &delta; = 2&sigma;L&sup2; / (3Eh): deflection grows with length and with allowable stress relative to modulus. Aluminum has a third of the modulus of steel, so 7075-T73 reaches 1 in at only 16 ksi and all three safety factors stay comfortable. M42 is strong but brittle (K<sub>IC</sub> = 15 ksi&radic;in), so crack growth caps it near 19 ksi and it cannot reach 1 in.</p>
   <p>We iterated material and dimensions in a Python script, then checked the result with FEM.</p>
 
   <h3>Geometry</h3>
-  <p>Uniform rectangular handle: L = 21.5 in, h = 0.45 in, b = 1.1 in (sketch at top).</p>
+  <p>Uniform rectangular handle: L = 21.5 in, h = 0.45 in, b = 1.1 in (interactive model at top).</p>
+  </div>
+  <figure>
+  <svg viewBox="0 0 820 400" role="img" aria-label="Dimensioned sketch of the wrench, top and side views">
+    <defs>
+      <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1f4fd8" stroke-width="1.6"/></marker>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#d6452b" stroke-width="1.8"/></marker>
+      <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1a1a1a" stroke-width="1.2"/></pattern>
+    </defs>
+    <text x="24" y="40" font-size="22" fill="#5f6368">top view</text>
+    <g filter="url(#wob)" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round">
+      <rect x="70" y="90" width="670" height="40"/>
+      <rect x="88" y="93.5" width="33" height="33"/>
+    </g>
+    <g stroke="#1f4fd8" stroke-width="1.4" fill="none" filter="url(#wob)">
+      <line x1="104" y1="170" x2="740" y2="170" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <line x1="104" y1="130" x2="104" y2="178" stroke-dasharray="4 4"/>
+      <line x1="770" y1="90" x2="770" y2="130" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <path d="M190 62 Q150 70 124 98" marker-end="url(#ar)"/>
+    </g>
+    <g fill="#1f4fd8" font-size="23">
+      <text x="340" y="198">L = 21.5 in (drive axis to load)</text>
+      <text x="800" y="80" text-anchor="end">h = 0.45</text>
+      <text x="196" y="66">3/8 sq. drive</text>
+    </g>
+    <text x="24" y="252" font-size="22" fill="#5f6368">side view</text>
+    <g filter="url(#wob)" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round">
+      <rect x="70" y="296" width="670" height="66"/>
+      <rect x="88" y="266" width="33" height="30"/>
+    </g>
+    <g stroke="#1f4fd8" stroke-width="1.4" fill="none" filter="url(#wob)">
+      <line x1="770" y1="296" x2="770" y2="362" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <line x1="146" y1="266" x2="146" y2="296" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    </g>
+    <g fill="#1f4fd8" font-size="23">
+      <text x="800" y="286" text-anchor="end">b = 1.1</text>
+      <text x="158" y="286">drive 0.5 tall</text>
+      <text x="800" y="392" text-anchor="end" fill="#5f6368" font-size="21">dimensions in inches, not to scale</text>
+    </g>
+  </svg>
+  <figcaption>key dimensions, in inches</figcaption>
+  </figure>
+  </div>
 
   <div class="two">
   <div>
@@ -292,5 +303,54 @@ X_o = s_u / &sigma; &nbsp;&nbsp;&nbsp; X_K = K_IC / K &nbsp;&nbsp;&nbsp; X_S = s
 
   <footer>Andre Boufama &middot; MAE 3270 design project &middot; Fall 2026</footer>
 </main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+// Triangles exported from the CAD solid (inches): handle 21.5 x 0.45 x 1.1 plus 3/8 in square drive, 0.5 tall.
+const V = [-0.3,-0.225,-1.1,-0.3,-0.225,0,-0.3,0.225,-1.1,-0.3,0.225,0,-0.3,-0.225,-1.1,21.5,-0.225,-1.1,-0.3,-0.225,0,21.5,-0.225,0,-0.3,-0.225,0,-0.3,0.225,0,21.5,-0.225,0,21.5,0.225,0,-0.1875,-0.1875,0,-0.1875,0.1875,0,0.1875,0.1875,0,0.1875,-0.1875,0,-0.3,0.225,-1.1,21.5,0.225,-1.1,-0.3,0.225,0,21.5,0.225,0,-0.3,-0.225,-1.1,-0.3,0.225,-1.1,21.5,-0.225,-1.1,21.5,0.225,-1.1,21.5,-0.225,-1.1,21.5,-0.225,0,21.5,0.225,-1.1,21.5,0.225,0,-0.1875,-0.1875,0,-0.1875,-0.1875,0.5,-0.1875,0.1875,0,-0.1875,0.1875,0.5,-0.1875,-0.1875,0,0.1875,-0.1875,0,-0.1875,-0.1875,0.5,0.1875,-0.1875,0.5,0.1875,-0.1875,0,0.1875,-0.1875,0.5,0.1875,0.1875,0,0.1875,0.1875,0.5,-0.1875,0.1875,0,0.1875,0.1875,0,-0.1875,0.1875,0.5,0.1875,0.1875,0.5,-0.1875,-0.1875,0.5,-0.1875,0.1875,0.5,0.1875,-0.1875,0.5,0.1875,0.1875,0.5];
+const T = [1,2,0,1,3,2,7,4,5,7,6,4,15,12,8,13,9,8,13,8,12,14,9,13,10,15,8,11,14,15,11,15,10,11,9,14,19,17,16,19,16,18,23,20,21,23,22,20,25,24,26,25,26,27,29,30,28,29,31,30,35,32,33,35,34,32,37,36,38,37,38,39,43,41,40,43,40,42,47,45,44,47,44,46];
+const el = document.getElementById("cad");
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffffff);
+const camera = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 500);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+el.appendChild(renderer.domElement);
+const labels = new CSS2DRenderer();
+labels.domElement.style.cssText = "position:absolute;inset:0;pointer-events:none";
+el.appendChild(labels.domElement);
+const geo = new THREE.BufferGeometry();
+geo.setAttribute("position", new THREE.Float32BufferAttribute(V, 3));
+geo.setIndex(T);
+geo.computeVertexNormals();
+const part = new THREE.Group();
+part.rotation.x = -Math.PI / 2; // CAD z is up
+part.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xc9d1e3, metalness: 0.35, roughness: 0.5, side: THREE.DoubleSide })));
+part.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), new THREE.LineBasicMaterial({ color: 0x1a1a1a })));
+const blue = new THREE.LineBasicMaterial({ color: 0x1f4fd8 });
+function dim(a, b, text) {
+  const pts = [new THREE.Vector3(...a), new THREE.Vector3(...b)];
+  part.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), blue));
+  const d = document.createElement("div"); d.className = "dim"; d.textContent = text;
+  const o = new CSS2DObject(d); o.position.copy(pts[0]).lerp(pts[1], 0.5); part.add(o);
+}
+dim([0, -0.7, 0], [21.5, -0.7, 0], "L = 21.5 in");
+dim([21.9, -0.225, 0], [21.9, 0.225, 0], "h = 0.45 in");
+dim([-0.8, -0.4, -1.1], [-0.8, -0.4, 0], "b = 1.1 in");
+dim([0, 0, 0.5], [0, 0, 2.2], "3/8 in sq. drive");
+scene.add(part);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa3b5, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(-6, 12, 10); scene.add(sun);
+camera.position.set(6, 8, 27);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(9.6, 0.2, 0); controls.enableDamping = true; controls.enableZoom = false;
+el.addEventListener("pointerdown", () => { controls.enableZoom = true; });
+el.addEventListener("pointerleave", () => { controls.enableZoom = false; });
+function size() { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h); labels.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(size).observe(el); size();
+(function loop() { controls.update(); renderer.render(scene, camera); labels.render(scene, camera); requestAnimationFrame(loop); })();
+</script>
 </body>
 </html>
