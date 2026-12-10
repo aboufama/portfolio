@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torque Wrench Design | Andre Boufama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1a1a1a; --soft:#5f6368; --line:#e6e6e6; --pen:#1f4fd8; --red:#d6452b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font:16px/1.65 Inter, system-ui, sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 36px 32px 80px; }
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap: 12px 36px; align-items:start; }
+  .two > h3:first-child, .two > div > h3:first-child { margin-top: 20px; }
+  .hero { display:grid; grid-template-columns: 5fr 6fr; gap: 36px; align-items:center; }
+  .hero figure { margin: 8px 0; }
+  @media (max-width: 900px) { .two, .hero { grid-template-columns: 1fr; } }
+  a { color: var(--pen); }
+  .crumb { font-size:14px; color:var(--soft); text-decoration:none; }
+  h1 { font-size: 40px; line-height:1.15; letter-spacing:-0.02em; margin: 18px 0 10px; }
+  .lede { font-size:18px; color:var(--soft); margin:0 0 8px; }
+  .meta { font-size:14px; color:var(--soft); }
+  h2 { font-size: 24px; letter-spacing:-0.01em; margin: 44px 0 4px; }
+  h3 { font-size: 17px; margin: 24px 0 6px; }
+  .hand { font-family: Caveat, "Segoe Print", cursive; font-weight:700; color:var(--pen); }
+  .tag { font-family: Caveat, cursive; font-weight:700; font-size:22px; color:var(--pen); display:block; margin-top:44px; transform: rotate(-1.2deg); transform-origin:left; }
+  .tag + h2 { margin-top:0; }
+  table { border-collapse: collapse; width:100%; margin: 14px 0 6px; font-size:15px; }
+  th, td { text-align:left; padding: 9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-weight:600; color:var(--soft); font-size:13px; text-transform:uppercase; letter-spacing:.04em; }
+  td.num { font-variant-numeric: tabular-nums; white-space:nowrap; }
+  .ok { color:#1a7f4b; font-weight:600; }
+  .bad { color:var(--red); font-weight:600; }
+  figure { margin: 18px 0; }
+  figure { position:relative; }
+  figure img, figure svg { width:100%; height:auto; display:block; background:#fff; padding:14px; border:1.6px solid #2b2b2b;
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; box-shadow: 5px 6px 0 -1px #fff, 5px 6px 0 0 #d9dff5; }
+  figure:nth-of-type(even) img, figure:nth-of-type(even) svg { border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px; transform: rotate(.25deg); }
+  figure:nth-of-type(odd) img, figure:nth-of-type(odd) svg { transform: rotate(-.2deg); }
+  figure::before { content:""; position:absolute; top:-9px; left:50%; width:84px; height:20px; margin-left:-42px; background:rgba(31,79,216,.13);
+    border-left:1px dashed rgba(31,79,216,.35); border-right:1px dashed rgba(31,79,216,.35); transform:rotate(-2deg); z-index:2; }
+  figcaption { font-family: Caveat, cursive; font-weight:500; font-size:21px; color:var(--soft); margin-top:6px; }
+  .note { border-left:3px solid var(--pen); padding: 4px 0 4px 16px; color:var(--soft); font-size:15px; margin: 18px 0; }
+  .eq { font-family: ui-monospace, Menlo, monospace; font-size:14px; background:#fafafa; border:1px solid var(--line); border-radius:6px; padding:12px 14px; overflow-x:auto; }
+  .stats { display:grid; grid-template-columns: repeat(4,1fr); gap:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin: 18px 0 0; }
+  .stats div { padding:18px 8px 16px 0; }
+  .stats b { display:block; font-size:26px; letter-spacing:-0.02em; }
+  .stats span { font-family: Caveat, cursive; font-size:20px; color:var(--pen); }
+  @media (max-width:640px){ .stats{grid-template-columns:repeat(2,1fr)} h1{font-size:32px} }
+  svg text { font-family: Caveat, cursive; font-weight:700; }
+  footer { margin-top:90px; font-size:14px; color:var(--soft); border-top:1px solid var(--line); padding-top:18px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="crumb" href="../../">&larr; Portfolio</a>
+  <div class="hero">
+  <div>
+  <h1>Torque Wrench Design</h1>
+  <p class="lede">A 3/8 in drive, 600 in-lbf beam-type torque wrench, in aluminum 7075-T73, sized by hand calculation and checked with FEM.</p>
+  <p class="meta">Andre Boufama, with Nick (NetID nzl3) &middot; MAE 3270, Fall 2026 &middot; Group design project</p>
+  </div>
+  <figure>
+  <svg viewBox="0 0 820 400" role="img" aria-label="Dimensioned sketch of the wrench, top and side views">
+    <defs>
+      <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1f4fd8" stroke-width="1.6"/></marker>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#d6452b" stroke-width="1.8"/></marker>
+      <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1a1a1a" stroke-width="1.2"/></pattern>
+    </defs>
+    <text x="24" y="40" font-size="22" fill="#5f6368">top view</text>
+    <g filter="url(#wob)" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round">
+      <rect x="70" y="90" width="670" height="40"/>
+      <rect x="88" y="93.5" width="33" height="33"/>
+    </g>
+    <g stroke="#1f4fd8" stroke-width="1.4" fill="none" filter="url(#wob)">
+      <line x1="104" y1="170" x2="740" y2="170" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <line x1="104" y1="130" x2="104" y2="178" stroke-dasharray="4 4"/>
+      <line x1="770" y1="90" x2="770" y2="130" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <path d="M190 62 Q150 70 124 98" marker-end="url(#ar)"/>
+    </g>
+    <g fill="#1f4fd8" font-size="23">
+      <text x="340" y="198">L = 21.5 in (drive axis to load)</text>
+      <text x="800" y="80" text-anchor="end">h = 0.45</text>
+      <text x="196" y="66">3/8 sq. drive</text>
+    </g>
+    <text x="24" y="252" font-size="22" fill="#5f6368">side view</text>
+    <g filter="url(#wob)" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round">
+      <rect x="70" y="296" width="670" height="66"/>
+      <rect x="88" y="266" width="33" height="30"/>
+    </g>
+    <g stroke="#1f4fd8" stroke-width="1.4" fill="none" filter="url(#wob)">
+      <line x1="770" y1="296" x2="770" y2="362" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <line x1="146" y1="266" x2="146" y2="296" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    </g>
+    <g fill="#1f4fd8" font-size="23">
+      <text x="800" y="286" text-anchor="end">b = 1.1</text>
+      <text x="158" y="286">drive 0.5 tall</text>
+      <text x="800" y="392" text-anchor="end" fill="#5f6368" font-size="21">dimensions in inches, not to scale</text>
+    </g>
+  </svg>
+  <figcaption>our design: aluminum 7075-T73, dimensions in inches</figcaption>
+  </figure>
+  </div>
+
+  <div class="stats">
+    <div><b>1.28 in</b><span>deflection at 600 in-lbf (FEM)</span></div>
+    <div><b>16.2 ksi</b><span>handle stress (hand)</span></div>
+    <div><b>1.98</b><span>fatigue safety factor (hand)</span></div>
+    <div><b>1.07 lb</b><span>handle weight</span></div>
+  </div>
+
+  <h3>Requirements</h3>
+  <table>
+    <tr><th>Requirement</th><th>Target</th></tr>
+    <tr><td>Load-point deflection at rated torque</td><td class="num">&ge; 1.0 in</td></tr>
+    <tr><td>Safety factor, yield (X<sub>o</sub>)</td><td class="num">&ge; 2</td></tr>
+    <tr><td>Safety factor, crack growth from a 0.04 in crack (X<sub>K</sub>)</td><td class="num">&ge; 2</td></tr>
+    <tr><td>Safety factor, fatigue at 10<sup>5</sup> fully reversed cycles (X<sub>S</sub>)</td><td class="num">&ge; 1.5</td></tr>
+  </table>
+
+  <!-- ====================== BASELINE ====================== -->
+  <span class="tag">part one</span>
+  <h2>The baseline design</h2>
+  <p>M42 tool steel, L = 16 in, h = 0.45 in (width, bending direction), b = 0.5 in (thickness).</p>
+
+  <h3>Method and assumptions</h3>
+  <p>Euler-Bernoulli cantilever clamped at the drive, tip load P = T / L = 37.5 lbf, linear elastic, no shear deformation, rigid drive.</p>
+  <div class="eq">I = b h&sup3; / 12 &nbsp;&nbsp;&nbsp; &sigma; = M (h/2) / I &nbsp;&nbsp;&nbsp; &delta; = P L&sup3; / (3 E I) &nbsp;&nbsp;&nbsp; K = 1.12 &sigma; &radic;(&pi; a)<br>
+X_o = s_u / &sigma; &nbsp;&nbsp;&nbsp; X_K = K_IC / K &nbsp;&nbsp;&nbsp; X_S = s_fatigue / &sigma;</div>
+
+  <h3>Results</h3>
+  <div class="two">
+  <table>
+    <tr><th>Quantity</th><th>Hand calculation</th><th>FEM</th></tr>
+    <tr><td>Max normal stress (anywhere)</td><td class="num">35.56 ksi</td><td class="num">65.5 ksi <span class="hand">&larr; at the drive corner</span></td></tr>
+    <tr><td>Normal stress on handle face, x = 2.89 in</td><td class="num">29.12 ksi</td><td class="num">29.12 ksi</td></tr>
+    <tr><td>Load-point deflection</td><td class="num">0.421 in</td><td class="num">0.463 in</td></tr>
+  </table>
+  <table>
+    <tr><th>Check (hand)</th><th>Value</th><th>Result</th></tr>
+    <tr><td>Deflection</td><td class="num">0.421 in</td><td class="bad">fails (&lt; 1 in)</td></tr>
+    <tr><td>Safety factor, strength</td><td class="num">10.4</td><td class="ok">passes</td></tr>
+    <tr><td>Safety factor, crack growth</td><td class="num">1.06</td><td class="bad">fails (&lt; 2)</td></tr>
+    <tr><td>Safety factor, fatigue</td><td class="num">4.22</td><td class="ok">passes</td></tr>
+  </table>
+  </div>
+
+  <p class="note">FEM: 3D linear-elastic model, 27-node hexahedral elements (1,002 for the baseline, 1,584 for our design). Drive clamped on its upper 0.4 in; 600 in-lbf applied as a lateral force at L.</p>
+
+  <div class="two">
+  <figure><img src="img/baseline_stress.png" alt="Baseline max principal stress, top view"><figcaption>baseline: max principal stress on the top face. the hot spot sits where the drive meets the handle</figcaption></figure>
+  <figure><img src="img/baseline_deflection.png" alt="Baseline deflection, FEM against beam theory"><figcaption>baseline: FEM deflection against beam theory</figcaption></figure>
+  </div>
+  <p class="meta">Graphs as PDF: <a href="pdf/baseline_stress.pdf">baseline stress</a> &middot; <a href="pdf/baseline_deflection.pdf">baseline deflection</a></p>
+
+<div class="two">
+  <div>
+  <h3>How do the FEM and hand-calculated stresses compare?</h3>
+  <p>FEM peak 65.5 ksi vs 35.56 ksi by hand (84% higher). Beam theory gives only the bending stress in the handle. The FEM peak is in the drive, which carries the full torque in torsion and meets the handle at a sharp corner. On the handle they match: 29.12 ksi in both at x = 2.89 in.</p>
+  </div>
+  <div>
+  <h3>How do the displacements compare?</h3>
+  <p>FEM 0.463 in vs 0.421 in by hand (10% higher). The hand calculation assumes a rigid clamp at the drive axis. In the FEM the drive twists and the handle root flexes, and that small rotation becomes extra tip deflection.</p>
+  </div>
+  </div>
+
+  <!-- ====================== MY DESIGN ====================== -->
+  <span class="tag">part two</span>
+  <h2>Our design</h2>
+
+  <h3>Approach</h3>
+  <p>Combining the beam formulas gives &delta; = 2&sigma;L&sup2; / (3Eh): deflection grows with length and with allowable stress relative to modulus. Aluminum has a third of the modulus of steel, so 7075-T73 reaches 1 in at only 16 ksi and all three safety factors stay comfortable. M42 is strong but brittle (K<sub>IC</sub> = 15 ksi&radic;in), so crack growth caps it near 19 ksi and it cannot reach 1 in.</p>
+  <p>We iterated material and dimensions in a Python script, then checked the result with FEM.</p>
+
+  <h3>Geometry</h3>
+  <p>Uniform rectangular handle: L = 21.5 in, h = 0.45 in, b = 1.1 in (sketch at top).</p>
+
+  <div class="two">
+  <div>
+  <h3>Material</h3>
+  <p>Aluminum 7075-T73.</p>
+  <table>
+    <tr><th>Property</th><th>Value</th></tr>
+    <tr><td>Young's modulus</td><td class="num">10.4 &times; 10<sup>6</sup> psi</td></tr>
+    <tr><td>Poisson's ratio</td><td class="num">0.33</td></tr>
+    <tr><td>Yield strength</td><td class="num">43.9 ksi</td></tr>
+    <tr><td>Fracture toughness K<sub>IC</sub></td><td class="num">18.6 ksi&radic;in</td></tr>
+    <tr><td>Fatigue strength, 10<sup>5</sup> cycles, R = -1</td><td class="num">32 ksi</td></tr>
+    <tr><td>Density</td><td class="num">0.101 lb/in&sup3;</td></tr>
+    <tr><td>Price</td><td class="num">about $2.50 / lb</td></tr>
+  </table>
+  <p class="meta">Mechanical properties from Granta. Density and price are typical values.</p>
+  <p>7075-T73 is light, machines very well and is recyclable, and the T73 temper resists corrosion. Its low modulus gives the required deflection at low stress. Its weakness is strength at the drive (see FEM results).</p>
+
+  </div>
+  <div>
+  <h3>Loads and boundary conditions</h3>
+  <figure>
+  <svg viewBox="0 0 820 300" role="img" aria-label="Loads and boundary conditions on the FEM model">
+    <g filter="url(#wob)" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M90 170 L690 110 L720 128 L120 190 Z"/>
+      <path d="M90 170 V200 L120 222 V190"/>
+      <path d="M120 222 L720 160 V128"/>
+      <path d="M100 168 V112 L128 106 L146 118 V176"/>
+      <path d="M100 112 L118 124 L146 118 M118 124 V180"/>
+    </g>
+    <path d="M100 157 V112 L128 106 L146 118 V163 L118 169 Z" fill="url(#hatch)" opacity=".55"/>
+    <g stroke="#d6452b" stroke-width="2.4" fill="none" filter="url(#wob)">
+      <line x1="705" y1="144" x2="770" y2="92" marker-end="url(#arr)"/>
+    </g>
+    <g stroke="#1f4fd8" stroke-width="1.4" fill="none" filter="url(#wob)">
+      <path d="M250 70 Q190 80 150 124" marker-end="url(#ar)"/>
+      <line x1="124" y1="250" x2="712" y2="190" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    </g>
+    <text x="800" y="32" text-anchor="end" font-size="25" fill="#d6452b">P = T / L = 27.9 lbf</text>
+    <text x="800" y="262" text-anchor="end" font-size="21" fill="#d6452b">(spread over the end face, +y)</text>
+    <text x="258" y="62" font-size="24" fill="#1f4fd8">clamped: upper 0.4 in of the drive</text>
+    <text x="258" y="86" font-size="21" fill="#5f6368">all displacements fixed</text>
+    <text x="230" y="262" font-size="24" fill="#1f4fd8">L = 21.5 in &rarr; T = 600 in-lbf</text>
+  </svg>
+  <figcaption>how the FEM model is held and loaded</figcaption>
+  </figure>
+  </div>
+  </div>
+
+  <h3>FEM results</h3>
+  <div class="two">
+  <figure><img src="img/improved_stress.png" alt="Improved design max principal stress, top view"><figcaption>our design: max principal stress on the top face. the handle is lightly stressed, the peak is in the drive</figcaption></figure>
+  <figure><img src="img/improved_deflection.png" alt="Improved design deflection, FEM against beam theory"><figcaption>our design: deflection along the handle</figcaption></figure>
+  </div>
+  <p class="meta">Graphs as PDF: <a href="pdf/improved_stress.pdf">our design stress</a> &middot; <a href="pdf/improved_deflection.pdf">our design deflection</a></p>
+
+  <div class="two">
+  <table>
+    <tr><th>Quantity</th><th>Hand</th><th>FEM</th></tr>
+    <tr><td>Max normal stress (anywhere)</td><td class="num">16.16 ksi</td><td class="num">51.4 ksi <span class="hand">&larr; in the drive</span></td></tr>
+    <tr><td>Max normal stress in handle (x &gt; 1.5 in)</td><td class="num">15.03 ksi</td><td class="num">15.03 ksi</td></tr>
+    <tr><td>Load-point deflection</td><td class="num">1.064 in</td><td class="num">1.283 in</td></tr>
+  </table>
+  <table>
+    <tr><th>Requirement</th><th>Required</th><th>Hand</th><th>FEM, handle</th><th></th></tr>
+    <tr><td>Deflection at 600 in-lbf</td><td class="num">&ge; 1.0 in</td><td class="num">1.064 in</td><td class="num">1.283 in</td><td class="ok">passes</td></tr>
+    <tr><td>Safety factor, yield</td><td class="num">&ge; 2</td><td class="num">2.72</td><td class="num">2.92</td><td class="ok">passes</td></tr>
+    <tr><td>Safety factor, crack growth</td><td class="num">&ge; 2</td><td class="num">2.90</td><td class="num">3.12</td><td class="ok">passes</td></tr>
+    <tr><td>Safety factor, fatigue</td><td class="num">&ge; 1.5</td><td class="num">1.98</td><td class="num">2.13</td><td class="ok">passes</td></tr>
+  </table>
+  </div>
+  <p>The handle meets every requirement. The FEM peak of 51.4 ksi is in the drive, where the 3/8 in square carries the full torque in torsion and meets the handle at a sharp corner. That is above the 43.9 ksi yield strength of 7075-T73 (safety factor 0.85), so in aluminum the drive itself does not meet the yield requirement. A production wrench would need a hardened steel drive insert and a fillet at the junction. FEM deflection is 21% above the hand value because the drive twists and the handle root flexes. Sensitivity: 1.283 in per 600 in-lbf (0.0021 in per in-lbf).</p>
+
+  <h3>Weight, cost and environment</h3>
+  <table>
+    <tr><th>Item</th><th>Value</th></tr>
+    <tr><td>Weight (handle)</td><td class="num">1.07 lb</td></tr>
+    <tr><td>Material cost</td><td class="num">about $2.70</td></tr>
+    <tr><td>Recyclable</td><td>Yes</td></tr>
+    <tr><td>Machinability</td><td>Excellent</td></tr>
+    <tr><td>Fresh-water corrosion resistance</td><td>Excellent</td></tr>
+  </table>
+  <p>About the same weight as the baseline (1.04 lb) at under half the material cost ($6.26).</p>
+
+  <!-- ====================== REFLECTION ====================== -->
+  <span class="tag">part three</span>
+  <h2>Reflection</h2>
+
+<div class="two">
+  <div>
+  <h3>What other factors would I consider in a wrench I was going to manufacture and sell?</h3>
+  <p>Safety first: a wrench that snaps under a hard pull can injure someone, so I would want overload margin and a failure that bends before it breaks. Then accuracy, since it is a measuring tool and must hold calibration (ASME B107.300). Also grip comfort, scale readability, finish durability, tooling cost against volume, and warranty and liability.</p>
+  </div>
+  <div>
+  <h3>What additional knowledge and skills would I need?</h3>
+  <p>How heat treatment shifts toughness and fatigue strength in practice. Manufacturing methods and their cost at volume. Tolerance stack-up and calibration. How surface finish affects fatigue life. Real load histories, which are not constant-amplitude. The standards and certification tests the product must pass.</p>
+  </div>
+  </div>
+
+<div class="two">
+  <div>
+  <h3>How would I acquire that knowledge, beyond Google and AI?</h3>
+  <p>Primary references first: the ASM Handbooks, Shigley and Roark, and the ASME and ISO standards themselves. Then the people who do the work: machinists, heat treaters and supplier application engineers. I would also tear down competing wrenches and build prototypes and break them, because test data settles what calculations cannot.</p>
+  </div>
+  <div>
+  <h3>Why is lifelong learning essential for engineers?</h3>
+  <p>This project needed materials selection, fracture, fatigue, beam theory and finite elements together, and it still only reached a first-cut design. Materials, tools and standards keep changing, and the FEM here exposed a drive stress the hand calculation never saw, a reminder that any single method has blind spots. I expect to keep learning by taking on projects slightly beyond what I know, checking results more than one way, and asking people with more experience.</p>
+  </div>
+  </div>
+
+  <h2>Code</h2>
+  <p><a href="code/torque_wrench.py">torque_wrench.py</a> (hand calculations) &middot; <a href="code/fem_wrench.py">fem_wrench.py</a> (finite element model)</p>
+
+  <footer>Andre Boufama &middot; MAE 3270 design project &middot; Fall 2026</footer>
+</main>
+</body>
+</html>
